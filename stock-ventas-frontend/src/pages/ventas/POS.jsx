@@ -236,7 +236,7 @@ export default function POS() {
               <div className="stock">Stock: {p.stockActual}</div>
             </div>
           ))}
-          {productos.length === 0 && <div className="text-sm text-gray" style={{ gridColumn: '1/-1', textAlign: 'center', padding: 20 }}>Sin resultados</div>}
+          {productos.length === 0 && <div className="pos-empty">Sin resultados</div>}
         </div>
       </div>
 
@@ -244,8 +244,8 @@ export default function POS() {
         <h3>Carrito ({cart.length} items)</h3>
         <div className="pos-cart-items">
           {cart.map(item => (
-            <div key={item.lineId} className="pos-cart-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div key={item.lineId} className="pos-cart-item">
+              <div className="pos-cart-item-row">
                 <div className="item-name">
                   {item.nombre}
                   {item.bonificacion > 0 && (
@@ -267,7 +267,7 @@ export default function POS() {
                     )
                   })()}
                 </div>
-                <div>
+                <div className="qty-control">
                   <button className="btn btn-sm btn-outline" onClick={() => updateQty(item.lineId, item.cantidad - 1)}>-</button>
                   <span className="item-qty">{item.cantidad}</span>
                   <button className="btn btn-sm btn-outline" onClick={() => updateQty(item.lineId, item.cantidad + 1)}>+</button>
@@ -275,8 +275,8 @@ export default function POS() {
                 <div className="item-total">${cartItemSubtotal(item).toFixed(2)}</div>
                 <button className="item-remove" onClick={() => removeFromCart(item.lineId)}>×</button>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, paddingLeft: 4 }}>
-                <label style={{ fontSize: 12, color: 'var(--gray-500)' }}>% Bonif:</label>
+              <div className="pos-bonif">
+                <label>% Bonif:</label>
                 <input
                   type="number"
                   min="0"
@@ -284,13 +284,12 @@ export default function POS() {
                   step="5"
                   value={item.bonificacion}
                   onChange={e => updateBonificacion(item.lineId, e.target.value)}
-                  style={{ width: 56, padding: '2px 4px', fontSize: 12, border: '1px solid var(--gray-300)', borderRadius: 4 }}
                 />
-                <span style={{ fontSize: 12, color: 'var(--gray-400)' }}>%</span>
+                <span>%</span>
               </div>
             </div>
           ))}
-          {cart.length === 0 && <div className="text-sm text-gray" style={{ textAlign: 'center', padding: 20 }}>Agregá productos para iniciar la venta</div>}
+          {cart.length === 0 && <div className="pos-empty">Agregá productos para iniciar la venta</div>}
         </div>
 
         <div className="form-group">
@@ -313,15 +312,14 @@ export default function POS() {
           )}
         </div>
 
-        <div className="form-group" style={{ position: 'relative' }} ref={clienteWrapperRef}>
+        <div className="form-group pos-combobox" ref={clienteWrapperRef}>
           <label>Cliente (opcional)</label>
           {clienteSeleccionado ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', border: '1px solid var(--gray-300)', borderRadius: 6 }}>
-              <span style={{ flex: 1 }}>{clienteSeleccionado.nombre}</span>
+            <div className="pos-client-selected">
+              <span>{clienteSeleccionado.nombre}</span>
               <button
                 type="button"
                 onClick={() => { setClienteId(''); setClienteSeleccionado(null); setClientesBusqueda('') }}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)', fontSize: 18, lineHeight: 1 }}
               >×</button>
             </div>
           ) : (
@@ -334,26 +332,15 @@ export default function POS() {
                 onFocus={() => { if (clientesBusqueda) setClientesAbierto(true) }}
               />
               {clientesAbierto && clientes.length > 0 && (
-                <ul style={{
-                  position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10,
-                  background: '#fff', border: '1px solid var(--gray-300)', borderRadius: 6,
-                  listStyle: 'none', margin: 0, padding: 0, maxHeight: 200, overflowY: 'auto',
-                  boxShadow: '0 4px 12px rgba(0,0,0,.1)',
-                }}>
+                <ul className="pos-combobox-list">
                   {clientes.map(c => (
                     <li
                       key={c.id}
+                      className="pos-combobox-option"
                       onClick={() => { setClienteId(c.id); setClienteSeleccionado(c); setClientesBusqueda(''); setClientesAbierto(false) }}
-                      style={{
-                        padding: '8px 12px', cursor: 'pointer', fontSize: 13,
-                        borderBottom: '1px solid var(--gray-100)',
-                        display: 'flex', justifyContent: 'space-between', gap: 8,
-                      }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'var(--gray-100)'}
-                      onMouseLeave={e => e.currentTarget.style.background = '#fff'}
                     >
                       <span>{c.nombre}</span>
-                      {c.cuit && <span style={{ color: 'var(--gray-400)', fontSize: 12 }}>CUIT: {c.cuit}</span>}
+                      {c.cuit && <span className="meta">CUIT: {c.cuit}</span>}
                     </li>
                   ))}
                 </ul>
@@ -372,8 +359,7 @@ export default function POS() {
         </div>
 
         <button
-          className="btn btn-success"
-          style={{ width: '100%', padding: 12, fontSize: 16 }}
+          className="btn btn-success pos-checkout"
           disabled={cart.length === 0 || saving || faltaCliente || faltaCaja}
           onClick={handleCheckout}
         >
